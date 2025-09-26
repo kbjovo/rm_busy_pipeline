@@ -1,7 +1,6 @@
 import glob
 import os
-import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, time
 import pyautogui as pg
 from busy import busy_utils, export_busy_reports
 from dotenv import load_dotenv
@@ -15,6 +14,10 @@ load_dotenv('.env')
 
 
 companies = [ 'comp0022']
+now = datetime.now().time()
+if now >= time(23, 0) or now < time(6, 0):
+    if "comp0003" not in companies:
+        companies.append("comp0003")
 
 
 # sales_dict = {'trans_list': [export_busy_reports.select_sales_list, 
@@ -88,7 +91,6 @@ purchase_dict = {'trans_list': [
     
 #                 try:
 #                     busy_utils.return_to_busy_home(esc=3)
-#                     time.sleep(5)
 
 #                     logger.info(f"Report Generated for {comp} and {report} successfully and back to busy home...")
 #                 except Exception as e:
@@ -96,17 +98,14 @@ purchase_dict = {'trans_list': [
 
 #         try:    
 #             busy_utils.change_company()
-#             time.sleep(5)
 #             pg.press('enter')
 #             logger.info(f"Successfully came to company page after {comp} page...")
 #         except Exception as e:
 #             logger.critical(f"Failed to go to company page! : {e}")
 
-#     time.sleep(2)
 
 #     busy_utils.find_img(img='busy/images/quit_at_login.png')
 #     pg.click()
-#     time.sleep(5)
 #     pg.press('e')   
 #     pg.press('enter')
 #     logger.info("Quit Busy Successfully!")
@@ -156,11 +155,11 @@ purchase_dict = {'trans_list': [
 
 def exporting_purchase(start_date: str, end_date: str, filename: str):
     busy_utils.open_busy()
-    time.sleep(1)
     pg.press('enter')
 
     start_dt = datetime.strptime(start_date, "%Y-%m-%d")
     for comp in companies:
+        print(comp)
         if comp == "comp0022" and start_dt < datetime(2025, 4, 1):
             logger.info(f"⏭️ Skipping {comp} because start_date is before 2025-04-01")
             continue
@@ -170,7 +169,6 @@ def exporting_purchase(start_date: str, end_date: str, filename: str):
             busy_utils.busy_login(username=os.getenv('BUSY_USERNAME'),
                                   password=os.getenv('BUSY_PASSWORD'))
             logger.info(f"✅ Logged into Busy of {comp} successfully...")
-            time.sleep(1)
             pg.press('enter')
         except Exception as e:
             logger.critical(f"❌ Login failed for {comp}: {e}")
@@ -203,7 +201,6 @@ def exporting_purchase(start_date: str, end_date: str, filename: str):
             # Return to Busy home after each report
             try:
                 busy_utils.return_to_busy_home(esc=3)
-                time.sleep(5)
                 logger.info(f"🏠 Returned to Busy home from {report}")
             except Exception as e:
                 logger.critical(f"⚠️ Failed to return to home after {report}: {e}")
@@ -211,25 +208,21 @@ def exporting_purchase(start_date: str, end_date: str, filename: str):
         # After company loop
         try:
             busy_utils.change_company()
-            time.sleep(5)
             pg.press('enter')
             logger.info(f"🔄 Changed from {comp} to company selection screen")
         except Exception as e:
             logger.critical(f"❌ Failed to return to company selection after {comp}: {e}")
 
     # Exit Busy
-    time.sleep(2)
     try:
         busy_utils.find_img(img='busy/images/quit_at_login.png')
         pg.click()
-        time.sleep(5)
         pg.press('e')
         pg.press('enter')
         logger.info("✅ Quit Busy successfully")
     except Exception as e:
         logger.critical(f"❌ Failed to quit Busy: {e}")
 
-    
 def exporting_master_and_material(from_date: str, to_date: str, filename: str, send_email: bool):
 
     from_date_obj = datetime.strptime(from_date, "%d-%m-%Y")
@@ -273,7 +266,6 @@ def exporting_master_and_material(from_date: str, to_date: str, filename: str, s
 
             try:
                 busy_utils.change_company()
-                time.sleep(5)
                 pg.press('enter')
                 logger.info(f"Moved to company selection page after {comp}...")
             except Exception as e:
@@ -307,13 +299,11 @@ def exporting_master_and_material(from_date: str, to_date: str, filename: str, s
 
             try:
                 busy_utils.return_to_busy_home(esc=3)
-                time.sleep(3)
                 logger.info(f"Back to Busy home for {comp} and {report}...")
             except Exception as e:
                 logger.critical(f"Return to home failed for {comp} and {report}: {e}")
 
         try:
-            time.sleep(4)
             export_busy_reports.select_masters()
             export_busy_reports.select_accounts()
             busy_utils.export_format(
@@ -322,7 +312,6 @@ def exporting_master_and_material(from_date: str, to_date: str, filename: str, s
                 filename = f"{comp}_master_accounts_{from_date_str} to {to_date_str}.xlsx"
             )
             busy_utils.return_to_busy_home(esc=6)
-            time.sleep(5)
             logger.info(f"Master Accounts for {comp} generated successfully...")
         except Exception as e:
             logger.critical(f"Master Accounts export failed for {comp}: {e}")
@@ -342,22 +331,17 @@ def exporting_master_and_material(from_date: str, to_date: str, filename: str, s
 
         try:
             busy_utils.change_company()
-            time.sleep(5)
             pg.press('enter')
             logger.info(f"Moved to company page after {comp}...")
         except Exception as e:
             logger.critical(f"Failed to change company after {comp}: {e}")
 
     # --- Quit Busy after all processing ---
-    time.sleep(2)
     busy_utils.find_img(img='busy/images/quit_at_login.png')
     pg.click()
-    time.sleep(5)
     pg.press('e')
     pg.press('enter')
     logger.info("Quit Busy Successfully!")
-
-
 
 def exporting_stock(start_date:str , end_date:str, filename:str):
 
@@ -403,7 +387,6 @@ def exporting_stock(start_date:str , end_date:str, filename:str):
 
             try:
                 busy_utils.return_to_busy_home(esc=3)
-                time.sleep(5)
 
                 logger.info(f"Report Generated for {comp} and {report} successfully and back to busy home...")
             except Exception as e:
@@ -411,17 +394,14 @@ def exporting_stock(start_date:str , end_date:str, filename:str):
 
         try:    
             busy_utils.change_company()
-            time.sleep(5)
             pg.press('enter')
             logger.info(f"Successfully came to company page after {comp} page...")
         except Exception as e:
             logger.critical(f"Failed to go to company page! : {e}")
 
-    time.sleep(2)
 
     busy_utils.find_img(img='busy/images/quit_at_login.png')
     pg.click()
-    time.sleep(5)
     pg.press('e')   
     pg.press('enter')
     logger.info("Quit Busy Successfully!")
@@ -467,9 +447,3 @@ def exporting_stock(start_date:str , end_date:str, filename:str):
     # else:
     #     logger.info(f"Busy Sales email not sent as per the argument given.")
 
-
-
-def uk_kb_veg(start_date:str , end_date:str, filename:str):
-    busy_utils.open_busy()
-    time.sleep(1)
-    pg.press('enter')

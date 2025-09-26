@@ -218,7 +218,14 @@ def export_format(report_type:str, company:str, filename):
     pg.typewrite("not req")
     pg.press('enter')    
     pg.press('enter')
-
+    try:
+        time.sleep(1)
+        img = pg.locateOnScreen(image="busy/images/overwrite.png",confidence=0.9)
+        pg.moveTo(img,duration=0.2)
+        time.sleep(1)
+        pg.click(img)
+    except:
+        pass
     find_img('busy/images/busy_download_prompt.png')
     time.sleep(0.5)
     pg.click()
